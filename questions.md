@@ -37,7 +37,8 @@ refer to them.
   answer, separate them with `|`: `Sam Neill | Neill`. Capitals, accents and one wrong letter are
   forgiven.
 - `ordering`: a list the player drags into order. The answer is an indented list in the correct
-  order; players see it shuffled. With `1 each`, every item in its right place counts. **Top** and **Bottom** are optional captions for each end.
+  order; players see it shuffled. With `1 each`, every item in its right place counts. For a tie,
+  put the items on one line with `|` between them, and either order is right. **Top** and **Bottom** are optional captions for each end.
 - `crossword`: a crossword whose circled letters rearrange into the answer. **Grid** is an indented
   list of rows: a dot for an empty square, capitals for letters, and lower case for circled letters.
   **Clues** is an indented list with one line per word in the grid, such as `TURKEY: Roast bird`;
@@ -47,6 +48,9 @@ refer to them.
   then rearranges them. **Final clue** is the hint for the answer. Answers can have 3 to 16 letters.
 - `matching`: two columns the player joins with wires. The answer is an indented list of pairs, such as
   `Pavlova = New Zealand`; the right column is reordered for players. Nothing can appear twice.
+- `wordle`: guess a hidden word, with each letter coloured after every guess. The answer is one word of
+  2 to 12 letters, and **Hint** is shown above the squares. Players can guess as often as they like and
+  see their last 4 guesses. Guesses can be any letters, not just real words.
 
 ---
 
@@ -89,9 +93,9 @@ refer to them.
 - Question: Which country won Eurovision 2026 in Vienna with “Bangaranga”?
 - Points: 1
 - Options:
-  - Romania
+  - UK
   - Bulgaria
-  - Israel
+  - Sweden
   - Austria
 - Answer: Bulgaria
 - Fact: Dara gave Bulgaria its first ever Eurovision win.
@@ -136,6 +140,15 @@ refer to them.
   - Argentina beat Spain 2–1
 - Answer: Spain beat Argentina 1–0
 - Fact: Ferran Torres scored the only goal in the 106th minute, deep in extra time.
+
+## wordle
+
+- Type: wordle
+- Category: Wordle
+- Question: Guess the hidden word
+- Points: 1
+- Hint: Gaming giant
+- Answer: NVIDIA
 
 ## kfc-christmas
 
@@ -191,6 +204,20 @@ refer to them.
   - 3 at 25% 92.5%: Israel | Isreal
   - 4 at 75% 92.5%: Yemen
 
+## most-streamed-songs
+
+- Type: matching
+- Category: 2026 in music
+- Question: Match Spotify’s five most-streamed songs of 2026 to their artists
+- Points: 1 each
+- Answer:
+  - End of Beginning = Djo
+  - Babydoll = Dominic Fike
+  - back to friends = sombr
+  - Beauty and a Beat = Justin Bieber
+  - SWIM = BTS
+- Fact: They’re in chart order, worldwide. End of Beginning came out in 2022, and Beauty and a Beat (with Nicki Minaj) in 2012.
+
 ## winter-olympics-golds
 
 - Type: multiple-choice
@@ -204,6 +231,21 @@ refer to them.
   - Netherlands
 - Answer: Norway
 - Fact: Norway won 18. Johannes Høsflot Klæbo collected six of them himself.
+
+## christmas-movies
+
+- Type: ordering
+- Category: Christmas movies
+- Question: Put these classic Christmas movies in order of release date, from oldest to newest
+- Points: 1 each
+- Top: Oldest
+- Bottom: Newest
+- Answer:
+  - Die Hard
+  - Home Alone
+  - Elf | Love Actually
+  - The Polar Express
+- Fact: Die Hard came out in 1988, Home Alone in 1990 and The Polar Express in 2004. Elf and Love Actually both opened in the US on 7 November 2003, so either order is right.
 
 ## crossword-christmas-song
 
@@ -251,6 +293,21 @@ refer to them.
 - Answer: United States
 - Fact: The US has a booming antivax movement.
 
+
+## dune
+
+- Type: multiple-choice
+- Category: culture
+- Question: What is the name of the central planet of the Dune universe
+- Points: 1
+- Options:
+  - Tatooine
+  - Tartarus
+  - Arrakis
+  - Terra
+- Answer: Arrakis
+- Fact: The US has a booming antivax movement.
+
 ## christmas-dishes
 
 - Type: matching
@@ -284,6 +341,22 @@ refer to them.
   - 2026
 - Fact: He played in 2025 too. He lost with Fremantle in 2013 and Brisbane in 2023, then won three in a row.
 
+## baby-faces
+
+- Type: labelling
+- Category: Baby faces
+- Question: Who are these four, back when they were starting out? Type their full names.
+- Points: 1 each
+- Image: baby-faces.jpg
+- Description: Four black and white portrait photos in a grid, numbered 1 to 4
+- Credit: Photos, cropped: We Did Creative (CC BY 3.0, made black and white) and public domain, via Wikimedia Commons
+- Answer:
+  - 1 at 25% 45%: Jess Wilson | Jessica Wilson
+  - 2 at 75% 45%: Tim Curry
+  - 3 at 25% 95%: Benjamin Netanyahu | Bibi Netanyahu
+  - 4 at 75% 95%: Clint Eastwood
+- Fact: Jess Wilson as a new MP in 2023, Tim Curry in 1978, Benjamin Netanyahu joining the army in 1967, and Clint Eastwood in Rawhide in 1959.
+
 ## kangaroo-run
 
 - Type: runner
@@ -292,6 +365,32 @@ refer to them.
 - Points: 1
 - Final clue: Margy’s Christmas Specialty
 - Answer: PRAWNMOLD
+
+## movies
+
+- Type: multiple-choice
+- Category: culture
+- Question: What was the highest grossing film of 2026?
+- Points: 1
+- Options:
+  - Toy Story 3
+  - Project Hail Mary
+  - The Odyssey
+  - Spiderman Brand New Day
+- Answer: Spiderman Brand New Day
+- Fact: Tom Holland is not actually spiderman.
+
+## elon
+
+- Type: range
+- Category: culture
+- Question: How many zeroes are in 1 trillion?
+- Points: 1
+- Range: 10 to 14
+- Tolerance: 1
+- Answer: 12
+- Fact: A trillion is too much money for one person.
+
 
 ## insufficient-intent-signal
 

@@ -3,6 +3,7 @@ import { checkImage } from './image.js'
 import { matching } from './matching.js'
 import { listPoints } from './points.js'
 import { runner } from './runner.js'
+import { wordle } from './wordle.js'
 
 /**
  * Server half of each question type. The browser half is in frontend/src/questions/index.js.
@@ -20,6 +21,7 @@ export const questionTypes = {
   crossword,
   runner,
   matching,
+  wordle,
 
   'multiple-choice': {
     fields: ['options'],
@@ -123,24 +125,28 @@ export const questionTypes = {
     },
   },
 
+  // `places` lists, for each position, the items that are right there: more than one if they tie.
   ordering: {
     fields: ['top', 'bottom'],
     severalAnswers: true,
     read(q) {
-      const { answer } = q
-      if (!Array.isArray(answer) || answer.length < 2) {
-        throw new Error('"answer" needs an indented list, in the correct order')
-      }
+      if (!Array.isArray(q.answer)) throw new Error('"answer" needs an indented list, in the correct order')
+      const ties = q.answer.map((line) => line.split('|').map((item) => item.trim()))
+      const answer = ties.flat()
+      if (ties.length < 2) throw new Error('"answer" needs at least two places in the order')
+      if (answer.includes('')) throw new Error('one of the tied items is empty')
       if (new Set(answer).size !== answer.length) throw new Error('two items are the same')
-      // Players start from A to Z, or Z to A when A to Z would give the answer away.
+      const places = ties.flatMap((tie) => tie.map(() => tie))
+      // Players start from A to Z or Z to A, whichever gives less of the answer away.
       const options = [...answer].sort((a, b) => a.localeCompare(b, 'en'))
-      if (sameOrder(options, answer)) options.reverse()
-      return { ...q, options }
+      const inPlace = (items) => items.filter((item, n) => places[n].includes(item)).length
+      if (inPlace(options) > inPlace([...options].reverse())) options.reverse()
+      return { ...q, options, answer, places }
     },
     // With "each", every item in its right place counts.
     grade: (q, response) =>
       Array.isArray(response) && sameItems(q.answer, response)
-        ? listPoints(q, q.answer.map((item, i) => item === response[i]))
+        ? listPoints(q, q.places.map((tie, i) => tie.includes(response[i])))
         : 0,
     describe(q, value) {
       if (!Array.isArray(value) || !sameItems(value, q.answer)) return null

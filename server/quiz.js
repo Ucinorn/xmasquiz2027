@@ -2,7 +2,7 @@ import { questions } from './questions.js'
 import { questionTypes } from './question-types.js'
 
 /** What the browser gets: everything except the answer and what gives it away. */
-export const publicQuestions = questions.map(({ answer, fact, maxPoints, ...rest }) => rest)
+export const publicQuestions = questions.map(({ answer, fact, maxPoints, places, ...rest }) => rest)
 
 const responseTo = (answers, id) => (Object.hasOwn(answers, id) ? answers[id] : null)
 

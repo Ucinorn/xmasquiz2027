@@ -5,6 +5,7 @@ import MultipleChoice from './MultipleChoice.vue'
 import OrderList from './OrderList.vue'
 import RangeScale from './RangeScale.vue'
 import WireMatch from './WireMatch.vue'
+import WordGuess from './WordGuess.vue'
 
 /**
  * Browser half of each question type. The marking half is in server/question-types.js.
@@ -52,6 +53,11 @@ export const questionTypes = {
     component: KangarooRun,
     isAnswered: (q, response) =>
       Boolean(response?.moved) && response.tiles.length === q.letters.length && !response.tiles.includes(null),
+  },
+  // Only a solved puzzle lights its bulb.
+  wordle: {
+    component: WordGuess,
+    isAnswered: (q, response) => Boolean(response?.guesses?.at(-1)?.marks.every((m) => m === 'hit')),
   },
   matching: {
     component: WireMatch,

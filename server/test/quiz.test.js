@@ -13,6 +13,7 @@ function perfect(q) {
     const left = [...q.letters]
     return { tiles: [...q.answer.join('')].map((l) => { const i = left.indexOf(l); left[i] = null; return i }) }
   }
+  if (q.type === 'wordle') return { guesses: [{ word: q.answer }], count: 1 }
   if (q.type !== 'crossword') return q.answer
   // Put the answer's letters straight into the circled squares.
   const letters = q.open.map(() => '')
@@ -41,7 +42,7 @@ const submit = (body) =>
 test('the public quiz leaks no answers', async () => {
   const { questions: sent } = await get('/quiz')
   assert.equal(sent.length, questions.length)
-  for (const q of sent) assert.ok(!('answer' in q) && !('fact' in q) && !('maxPoints' in q), q.id)
+  for (const q of sent) assert.ok(!('answer' in q) && !('fact' in q) && !('maxPoints' in q) && !('places' in q), q.id)
 })
 
 test('marks answers, ranks ties together, and hides attempt ids', async () => {
@@ -276,4 +277,29 @@ test('browsers on another address may use the API, and / leads to the results', 
   assert.deepEqual([res.status, res.headers.get('access-control-allow-origin'), res.headers.get('access-control-allow-headers')], [204, '*', 'content-type'])
   assert.equal((await fetch(`${base}/quiz`)).headers.get('access-control-allow-origin'), '*')
   assert.match((await fetch(base.replace('/api', '/'))).url, /\/admin$/)
+})
+
+test('wordle is won by the last guess, and sends its word to the browser', () => {
+  const md = '## w\n- Type: wordle\n- Category: C\n- Question: Q\n- Points: 1\n- Hint: H\n- Answer: Nvidia\n'
+  const [q] = parseQuestions(md)
+  assert.deepEqual([q.answer, q.word, q.hint], ['NVIDIA', 'NVIDIA', 'H'])
+  const { grade, describe } = questionTypes.wordle
+  assert.equal(grade(q, { guesses: [{ word: 'DIVINA' }, { word: 'NVIDIA' }] }), 1)
+  for (const r of [{ guesses: [{ word: 'DIVINA', marks: Array(6).fill('hit') }] }, { guesses: [] }, { guesses: 'x' }, { guesses: [null] }, 'NVIDIA', null]) {
+    assert.equal(grade(q, r), 0, JSON.stringify(r))
+  }
+  assert.equal(describe(q, { guesses: [{ word: 'DIVINA' }] }), 'DIVINA')
+  assert.equal(describe(q, { guesses: [{ word: '<b>' }] }), null)
+  assert.throws(() => parseQuestions(md.replace('Nvidia', 'Two words')), /one word/)
+})
+
+test('tied items in an ordering question can go either way round', () => {
+  const md = '## o\n- Type: ordering\n- Category: C\n- Question: Q\n- Points: 1 each\n- Answer:\n  - A\n  - C\n  - B | D\n  - E\n'
+  const [q] = parseQuestions(md)
+  assert.deepEqual([q.answer, q.maxPoints], [['A', 'C', 'B', 'D', 'E'], 5])
+  assert.deepEqual(q.options, ['E', 'D', 'C', 'B', 'A'], 'starts from the order that gives less away')
+  const { grade } = questionTypes.ordering
+  assert.deepEqual([[...'ACBDE'], [...'ACDBE'], [...'ABCDE'], [...'BCADE'], [...'ACBBE']].map((r) => grade(q, r)), [5, 5, 3, 3, 0])
+  assert.throws(() => parseQuestions(md.replace('B | D', 'B |')), /tied items is empty/)
+  assert.throws(() => parseQuestions(md.replace('B | D', 'B | A')), /two items are the same/)
 })

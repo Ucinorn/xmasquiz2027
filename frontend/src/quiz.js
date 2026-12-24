@@ -1,4 +1,5 @@
 import { computed, reactive, ref, watch } from 'vue'
+import { api } from './api.js'
 import { isAnswered } from './questions/index.js'
 
 const KEY = 'xmasquiz2027:v1'
@@ -29,18 +30,6 @@ export const loadState = ref('loading') // loading | ready | failed
 export const answeredCount = computed(
   () => questions.value.filter((q) => isAnswered(q, player.answers[q.id])).length,
 )
-
-// Set when the site is built for Railway. In dev the API is on the same address.
-const SERVER = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
-
-async function api(path, options) {
-  const res = await fetch(`${SERVER}/api${path}`, options).catch(() => {
-    throw new Error('Check your connection.')
-  })
-  const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(body.error ?? 'The server did not respond properly.')
-  return body
-}
 
 export async function loadQuiz() {
   loadState.value = 'loading'
@@ -75,12 +64,8 @@ export function resetPlayer() {
 /** Safe to retry: the server stores each attemptId once. */
 export async function submitQuiz() {
   player.result = await api('/results', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      attemptId: player.attemptId,
-      name: player.name,
-      answers: player.answers,
-    }),
+    attemptId: player.attemptId,
+    name: player.name,
+    answers: player.answers,
   })
 }
