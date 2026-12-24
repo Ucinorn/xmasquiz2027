@@ -1,0 +1,62 @@
+<script setup>
+import { computed, nextTick, ref, watch } from 'vue'
+import FairyLights from '../components/FairyLights.vue'
+import { player, questions } from '../quiz.js'
+import { isAnswered, questionTypes } from '../questions/index.js'
+import { go, route, scrollToTop } from '../route.js'
+
+const total = computed(() => questions.value.length)
+const number = computed(() => {
+  const n = Number.parseInt(route.value.param, 10)
+  return Number.isNaN(n) ? 1 : Math.min(Math.max(n, 1), total.value)
+})
+const question = computed(() => questions.value[number.value - 1])
+const answered = computed(() => isAnswered(question.value, player.answers[question.value.id]))
+const heading = ref(null)
+
+watch(number, (n) => (player.position = n), { immediate: true })
+watch(number, async () => {
+  await nextTick()
+  heading.value?.focus()
+  scrollToTop()
+})
+
+const next = () => go(number.value < total.value ? `question/${number.value + 1}` : 'finish')
+</script>
+
+<template>
+  <section>
+    <FairyLights :current="number" />
+    <form :key="question.id" class="question" @submit.prevent="next">
+      <p class="meta">Question {{ number }} of {{ total }}: {{ question.category }}</p>
+      <h1 id="prompt" ref="heading" tabindex="-1">{{ question.prompt }}</h1>
+      <component
+        :is="questionTypes[question.type].component"
+        v-model="player.answers[question.id]"
+        :question="question"
+      />
+      <div class="actions">
+        <button v-if="number > 1" type="button" class="button quiet" @click="go(`question/${number - 1}`)">
+          Back
+        </button>
+        <button class="button" :class="{ quiet: !answered }">{{ answered ? 'Next' : 'Skip for now' }}</button>
+      </div>
+    </form>
+  </section>
+</template>
+
+<style scoped>
+.question { display: flex; flex: 1; flex-direction: column; padding-top: 1rem; animation: arrive 0.3s ease-out; }
+.meta { margin-bottom: 0.5rem; font-weight: 600; }
+h1 {
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  line-height: 1.12;
+  outline: none;
+}
+/* Leave room for the phone keyboard while typing. */
+.question:has(input[type='text']:focus) .actions { position: static; }
+/* While filling in the crossword, its clue bar takes the place of the buttons. */
+.question:has(.dock) .actions { display: none; }
+@keyframes arrive { from { opacity: 0; transform: translateX(1.5rem); } }
+</style>
