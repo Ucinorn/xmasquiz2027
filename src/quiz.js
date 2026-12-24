@@ -30,8 +30,11 @@ export const answeredCount = computed(
   () => questions.value.filter((q) => isAnswered(q, player.answers[q.id])).length,
 )
 
+// Set at build time when the API is on another domain; empty means same origin.
+const API_URL = import.meta.env.VITE_API_URL ?? ''
+
 async function api(path, options) {
-  const res = await fetch(`/api${path}`, options).catch(() => {
+  const res = await fetch(`${API_URL}/api${path}`, options).catch(() => {
     throw new Error('Check your connection.')
   })
   const body = await res.json().catch(() => ({}))

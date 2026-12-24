@@ -35,9 +35,13 @@ Navigation, saving, submitting and the results page work without changes.
 
 ## Deploying to Railway
 
-1. Create a service from this repo. `railway.json` sets the build, start and health check.
-2. **Attach a volume to the service**, for example at `/data`. The SQLite file goes there
-   automatically. Without a volume, every deploy wipes the leaderboard.
-3. Generate a public domain.
+The site and the API run as two services from this repo, both in Singapore.
 
-Keep the service at one replica, because Railway volumes do not support more.
+| Service | Settings | Variables |
+| --- | --- | --- |
+| API | start `npm start`, health check `/api/health`, volume at `/data` | `WEB_ORIGIN=https://<site domain>` |
+| Site | no start command | `VITE_API_URL=https://<API domain>`, `RAILPACK_SPA_OUTPUT_DIR=dist` |
+
+`VITE_API_URL` is read when the site is built, so redeploy the site if the API domain changes.
+Without a volume, every API deploy wipes the leaderboard. Keep the API at one replica, because
+Railway volumes do not support more.

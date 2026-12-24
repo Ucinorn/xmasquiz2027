@@ -5,9 +5,18 @@ import { gradeQuiz, knownAnswers, publicQuestions } from './quiz.js'
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const NAME_MAX = 24
 
-export function createApp(store, { staticDir } = {}) {
+export function createApp(store, { staticDir, webOrigin } = {}) {
   const app = express()
   app.disable('x-powered-by')
+
+  // Lets the separately hosted site call the API from its own domain.
+  if (webOrigin) {
+    app.use('/api', (req, res, next) => {
+      res.set('Access-Control-Allow-Origin', webOrigin)
+      if (req.method !== 'OPTIONS') return next()
+      res.set('Access-Control-Allow-Headers', 'content-type').sendStatus(204)
+    })
+  }
 
   app.get('/api/health', (req, res) => res.json({ ok: true }))
   app.get('/api/quiz', (req, res) => res.json({ questions: publicQuestions }))
