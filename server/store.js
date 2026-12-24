@@ -1,10 +1,11 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 
 function defaultPath() {
   // Railway sets this when a volume is attached to the service.
-  const dir = process.env.RAILWAY_VOLUME_MOUNT_PATH || join(process.cwd(), 'data')
+  const dir = process.env.RAILWAY_VOLUME_MOUNT_PATH || fileURLToPath(new URL('../data', import.meta.url))
   mkdirSync(dir, { recursive: true })
   return join(dir, 'quiz.db')
 }

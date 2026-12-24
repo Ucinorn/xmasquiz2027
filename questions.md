@@ -14,6 +14,9 @@ Below it is a list:
   `1 for all` to give points only when all of them are right.
 - **Answer**: the correct answer.
 - **Fact**: optional. Shown with the answer on the results page.
+- **Image**: optional, for any type. Shows a picture between the question and the answers. Put the file
+  in `frontend/public/images` and give its name, then add **Description** (for people who can't see it; don't
+  give the answer away) and, if needed, **Credit**.
 
 Once people have started playing, don't change ids or the wording of options, because saved answers
 refer to them.
@@ -28,9 +31,8 @@ refer to them.
 - `range`: a scale the player swipes. Add **Range**, such as `12 to 500`. **Tolerance** is optional:
   how far off still earns the **Points**. Leave it out to accept only the exact number. **Exact points**
   is optional: what the exact number earns instead, such as `2`.
-- `labelling`: numbered labels on a picture, which the player fills in by typing. Put the picture in `public/images` and add **Image** (its file name),
-  **Description** (for people who can't see it; don't give the answers away) and, if needed,
-  **Credit**. The answer is an indented list, one line per label: `1 at 25% 45%: Sam Neill`. The
+- `labelling`: numbered labels on a picture, which the player fills in by typing. Add an
+  **Image**, as above. The answer is an indented list, one line per label: `1 at 25% 45%: Sam Neill`. The
   percentages say how far across and down the picture the label sits. To accept more than one
   answer, separate them with `|`: `Sam Neill | Neill`. Capitals, accents and one wrong letter are
   forgiven.
@@ -235,6 +237,20 @@ refer to them.
 - Answer: HOW TO MAKE GRAVY
 - Fact: Paul Kelly’s 1996 song is a letter home from prison, written four days before Christmas.
 
+## measles
+
+- Type: multiple-choice
+- Category: world
+- Question: Which country lost its eradication status for Measles this year?
+- Points: 1
+- Options:
+  - Papua New Ginea
+  - Romaina
+  - Lebanon
+  - United States
+- Answer: United States
+- Fact: The US has a booming antivax movement.
+
 ## christmas-dishes
 
 - Type: matching
@@ -276,6 +292,21 @@ refer to them.
 - Points: 1
 - Final clue: Margy’s Christmas Specialty
 - Answer: PRAWNMOLD
+
+## insufficient-intent-signal
+
+- Type: multiple-choice
+- Category: Footy
+- Question: What is the AFL umpire’s hand signal for insufficient intent?
+- Points: 1
+- Image: lewis.jpg
+- Description: A Brisbane player wearing number 31 runs behind an opponent who is reaching up for the ball near the boundary
+- Options:
+  - Both hands covering both ears
+  - Both hands raised, middle fingers up
+  - Both hands covering both eyes
+  - One arm forward and down, palm up
+- Answer: One arm forward and down, palm up
 
 ## Reimann
 

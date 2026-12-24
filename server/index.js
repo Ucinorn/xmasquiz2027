@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url'
 import { createApp } from './app.js'
 import { openStore } from './store.js'
 
@@ -7,7 +6,6 @@ if (process.env.RAILWAY_ENVIRONMENT_NAME && !process.env.RAILWAY_VOLUME_MOUNT_PA
 }
 
 const port = process.env.PORT || 3000
-const staticDir = fileURLToPath(new URL('../dist', import.meta.url))
-createApp(openStore(), { staticDir }).listen(port, () => {
-  console.log(`Quiz listening on port ${port}`)
+createApp(openStore()).listen(port, () => {
+  console.log(`Quiz server listening on port ${port}`)
 })

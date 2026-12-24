@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { checkImage } from './image.js'
 import { readPoints } from './points.js'
 import { questionTypes } from './question-types.js'
 
-const COMMON = ['type', 'category', 'question', 'points', 'answer', 'fact']
+const COMMON = ['type', 'category', 'question', 'points', 'answer', 'fact', 'image', 'description', 'credit']
 const REQUIRED = ['type', 'category', 'question', 'points', 'answer']
 
 /** Turns the text of questions.md into checked questions. Throws on any mistake. */
@@ -57,6 +58,7 @@ function toQuestion(id, fields) {
     if (![...COMMON, ...type.fields].includes(name)) throw new Error(`unknown field "${name}"`)
   }
   const { question: prompt, ...rest } = fields
+  if (fields.image || fields.description || fields.credit) checkImage(fields)
   const several = Boolean(type.severalAnswers)
   const q = type.read({ id, prompt, ...rest, ...readPoints(fields.points, several) })
   return { ...q, maxPoints: q.exactPoints ?? q.points * (q.each ? q.answer.length : 1) }

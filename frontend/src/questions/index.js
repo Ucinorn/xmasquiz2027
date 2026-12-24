@@ -10,6 +10,7 @@ import WireMatch from './WireMatch.vue'
  * Browser half of each question type. The marking half is in server/question-types.js.
  *
  *   component   gets the `question` prop and a v-model holding the response (any JSON value)
+ *   ownImage    true if the component shows question.image itself; otherwise it goes above
  *   isAnswered  is this response complete enough to move on?
  */
 export const questionTypes = {
@@ -28,6 +29,7 @@ export const questionTypes = {
   },
   labelling: {
     component: ImageLabels,
+    ownImage: true,
     isAnswered: ({ labels }, response) =>
       Array.isArray(response) && labels.every((_, i) => response[i]?.trim()),
   },

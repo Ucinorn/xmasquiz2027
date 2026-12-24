@@ -5,10 +5,19 @@ import { gradeQuiz, knownAnswers, publicQuestions } from './quiz.js'
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const NAME_MAX = 24
 
-export function createApp(store, { staticDir } = {}) {
+export function createApp(store) {
   const app = express()
   app.disable('x-powered-by')
 
+  // The site is on another address, so browsers need permission to call this one. The API is open to
+  // anyone and uses no cookies, so every site can be allowed.
+  app.use('/api', (req, res, next) => {
+    res.set('Access-Control-Allow-Origin', '*')
+    if (req.method !== 'OPTIONS') return next()
+    res.set({ 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Max-Age': '86400' }).sendStatus(204)
+  })
+
+  app.get('/', (req, res) => res.redirect('/admin'))
   app.get('/api/health', (req, res) => res.json({ ok: true }))
   app.get('/api/quiz', (req, res) => res.json({ questions: publicQuestions }))
   app.get('/api/leaderboard', (req, res) => res.json(store.leaderboard()))
@@ -47,7 +56,6 @@ export function createApp(store, { staticDir } = {}) {
   })
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }))
-  if (staticDir) app.use(express.static(staticDir))
 
   app.use('/api', (err, req, res, next) => {
     const status = err.status ?? 500

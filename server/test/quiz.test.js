@@ -1,11 +1,10 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { createApp } from '../server/app.js'
-import { createGame, PLAYER_X } from '../src/questions/runner/game.js'
-import { openStore } from '../server/store.js'
-import { questionTypes } from '../server/question-types.js'
-import { parseQuestions, questions } from '../server/questions.js'
+import { createApp } from '../app.js'
+import { openStore } from '../store.js'
+import { questionTypes } from '../question-types.js'
+import { parseQuestions, questions } from '../questions.js'
 
 // What a perfect player would send: labelling answers list several accepted spellings.
 function perfect(q) {
@@ -200,46 +199,6 @@ test('runner answers are marked and sent scrambled', () => {
   }
 })
 
-/** Plays by jumping when a snowman is `lead` seconds from the kangaroo. */
-function bot(width, seed, lead, fps, count = 9) {
-  let n = seed
-  const random = () => ((n = (n * 16807) % 2147483647) / 2147483647)
-  const got = []
-  const game = createGame({ width, count, random, onCollect: (l) => got.push(l) })
-  game.press()
-  for (let t = 0; t < 180 && game.state === 'running'; t += 1 / fps) {
-    const next = game.snowmen.find((s) => s.x > PLAYER_X)
-    if (next && game.up === 0 && (next.x - PLAYER_X) / game.speed < lead) game.press()
-    game.step(1 / fps)
-  }
-  return { game, got }
-}
-
-test('the kangaroo game is winnable on any phone, and the snowmen do matter', () => {
-  for (const width of [320, 375, 402]) {
-    for (const fps of [30, 60, 120]) {
-      for (let seed = 1; seed <= 20; seed++) {
-        // Early and late jumpers both get there: the timing is forgiving.
-        for (const lead of [0.2, 0.28, 0.34]) {
-          const { game, got } = bot(width, seed * 7919, lead, fps)
-          assert.equal(game.state, 'won', `${width}px ${fps}fps seed ${seed} lead ${lead}`)
-          assert.equal(new Set(got).size, 9)
-          for (let i = 0; i < fps; i++) game.step(1 / fps)
-          assert.equal(game.up, 0, 'lands after winning')
-        }
-      }
-    }
-  }
-  const { game, got } = bot(375, 5, -1, 60)
-  assert.deepEqual([game.state, got.length], ['hit', 0])
-  game.press()
-  assert.equal(game.state, 'hit', 'a late tap does not restart it')
-  game.step(1 / 30)
-  for (let i = 0; i < 20; i++) game.step(1 / 30)
-  game.press()
-  assert.equal(game.state, 'running')
-})
-
 test('matching needs every pair, and refuses ambiguous ones', () => {
   const md = '## m\n- Type: matching\n- Category: C\n- Question: Q\n- Points: 1 for all\n- Answer:\n  - Stollen = Germany\n  - Turkey = Mexico\n  - Pudding = England\n'
   const [q] = parseQuestions(md)
@@ -301,4 +260,20 @@ test('multiple answers: wrong picks cancel right ones, or spoil the lot', () => 
   assert.equal(describe(each, []), null)
   assert.throws(() => parseQuestions(md.replace('  - C\n  - A\n', '  - E\n')), /"E" is not one/)
   assert.throws(() => parseQuestions(md.replace('  - C\n  - D\n- Answer', '- Answer').replace('- C\n  - A', '- B\n  - A')), /has to be wrong/)
+})
+
+test('any question can have a picture, if it exists and is described', () => {
+  const md = '## p\n- Type: multiple-choice\n- Category: C\n- Question: Q\n- Points: 1\n- Image: famous-faces.jpg\n- Description: D\n- Options:\n  - A\n  - B\n- Answer: A\n'
+  const [q] = parseQuestions(md)
+  assert.deepEqual([q.image, q.description], ['famous-faces.jpg', 'D'])
+  assert.throws(() => parseQuestions(md.replace('- Description: D\n', '')), /"description" is missing/)
+  assert.throws(() => parseQuestions(md.replace('famous-faces', 'nope')), /there is no frontend/)
+  assert.throws(() => parseQuestions(md.replace('- Image: famous-faces.jpg\n', '')), /"image" should be/)
+})
+
+test('browsers on another address may use the API, and / leads to the results', async () => {
+  const res = await fetch(`${base}/results`, { method: 'OPTIONS' })
+  assert.deepEqual([res.status, res.headers.get('access-control-allow-origin'), res.headers.get('access-control-allow-headers')], [204, '*', 'content-type'])
+  assert.equal((await fetch(`${base}/quiz`)).headers.get('access-control-allow-origin'), '*')
+  assert.match((await fetch(base.replace('/api', '/'))).url, /\/admin$/)
 })

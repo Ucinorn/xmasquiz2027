@@ -1,12 +1,11 @@
-import { existsSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { crossword } from './crossword.js'
+import { checkImage } from './image.js'
 import { matching } from './matching.js'
 import { listPoints } from './points.js'
 import { runner } from './runner.js'
 
 /**
- * Server half of each question type. The browser half is in src/questions/index.js.
+ * Server half of each question type. The browser half is in frontend/src/questions/index.js.
  *
  *   fields                     its own fields in questions.md, in lower case
  *   read(question)             returns the question ready to use, or throws if it is written wrongly.
@@ -91,14 +90,10 @@ export const questionTypes = {
 
   // The answer is one list of accepted spellings per label; a response is one string per label.
   labelling: {
-    fields: ['image', 'description', 'credit'],
+    fields: [],
     severalAnswers: true,
     read(q) {
-      if (!/^[\w-]+\.(jpe?g|png|webp|svg)$/.test(q.image ?? '')) throw new Error('"image" should be a file name')
-      if (!existsSync(fileURLToPath(new URL(`../public/images/${q.image}`, import.meta.url)))) {
-        throw new Error(`there is no public/images/${q.image}`)
-      }
-      if (!q.description) throw new Error('"description" is missing')
+      checkImage(q)
       if (!Array.isArray(q.answer)) throw new Error('"answer" needs an indented list of labels')
 
       const parsed = q.answer.map((line, i) => {

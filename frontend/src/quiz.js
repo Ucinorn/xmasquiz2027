@@ -30,8 +30,11 @@ export const answeredCount = computed(
   () => questions.value.filter((q) => isAnswered(q, player.answers[q.id])).length,
 )
 
+// Set when the site is built for Railway. In dev the API is on the same address.
+const SERVER = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
+
 async function api(path, options) {
-  const res = await fetch(`/api${path}`, options).catch(() => {
+  const res = await fetch(`${SERVER}/api${path}`, options).catch(() => {
     throw new Error('Check your connection.')
   })
   const body = await res.json().catch(() => ({}))
