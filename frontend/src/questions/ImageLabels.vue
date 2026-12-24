@@ -1,5 +1,6 @@
 <script setup>
 import { nextTick, ref } from 'vue'
+import ImageCredit from '../components/ImageCredit.vue'
 
 const props = defineProps({ question: { type: Object, required: true } })
 const response = defineModel()
@@ -35,6 +36,7 @@ async function next(i) {
       >
         <b>{{ i + 1 }}</b><span v-if="texts[i].trim()">{{ texts[i] }}</span>
       </label>
+      <ImageCredit v-if="question.credit" :credit="question.credit" />
     </div>
     <ol>
       <li v-for="(label, i) in labels" :key="i">
@@ -58,7 +60,6 @@ async function next(i) {
         />
       </li>
     </ol>
-    <p v-if="question.credit" class="credit">{{ question.credit }}</p>
   </div>
 </template>
 
@@ -114,5 +115,4 @@ input {
   /* Clear of the picture above, which is up to a phone's width tall. */
   scroll-margin: calc(min(100vw, 24.5rem) + 0.25rem) 0 0.25rem;
 }
-.credit { margin-top: 0.75rem; font-size: 0.8125rem; }
 </style>

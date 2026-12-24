@@ -10,9 +10,9 @@ shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 `frontend/public/images/baby-faces.jpg` combines four photos, each cropped and resized.
 
-1. [Jess Wilson, 2023](https://commons.wikimedia.org/wiki/File:Jess_Wilson_0026_(cropped).png), We Did Creative, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), changed to black and white
+1. Jess Wilson, from `jesswilson.png` in the same folder (source and licence not recorded), changed to black and white
 2. [Tim Curry, 1978](https://commons.wikimedia.org/wiki/File:Tim_Curry_(1978_A%26M_Records_publicity_photo).jpg), A&M Records, public domain
-3. [Benjamin Netanyahu, 1967](https://commons.wikimedia.org/wiki/File:Netanyahu%27s_military_service_I_(cropped).jpg), IDF Spokesperson's Unit, public domain
+3. [Donald Trump, 1964](https://commons.wikimedia.org/wiki/File:Donald_Trump_NYMA.jpg), New York Military Academy yearbook, via Seth Poppel/Yearbook Library, public domain
 4. [Clint Eastwood, 1959](https://commons.wikimedia.org/wiki/File:Clint_Eastwood-Rawhide_publicity.JPG), CBS Television, public domain
 
 `frontend/public/images/famous-places.svg` is drawn from [Natural Earth](https://www.naturalearthdata.com/) map data,

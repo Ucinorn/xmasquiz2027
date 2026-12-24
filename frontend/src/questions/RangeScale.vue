@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { plural } from '../points.js'
 
 const props = defineProps({ question: { type: Object, required: true } })
 const response = defineModel()
@@ -108,13 +107,7 @@ function onKeydown(e) {
       </div>
       <div class="pointer" aria-hidden="true" />
     </div>
-    <p>
-      Swipe the scale left or right, from {{ min }} to {{ max }}.
-      <template v-if="question.exactPoints > question.points">
-        Within {{ question.tolerance }} scores {{ plural(question.points) }}. The exact number scores {{ question.exactPoints }}.
-      </template>
-      <template v-else-if="question.tolerance">Within {{ question.tolerance }} counts as correct.</template>
-    </p>
+    <p>Swipe the scale left or right, from {{ min }} to {{ max }}.</p>
   </div>
 </template>
 

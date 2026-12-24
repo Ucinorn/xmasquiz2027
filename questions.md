@@ -145,24 +145,11 @@ refer to them.
 
 - Type: wordle
 - Category: Wordle
-- Question: Guess the hidden word
+- Question: Wordle
 - Points: 1
-- Hint: Gaming giant
+- Hint: Hint: Gaming giant in trouble
 - Answer: NVIDIA
 
-## kfc-christmas
-
-- Type: multiple-choice
-- Category: Christmas food
-- Question: Where is a bucket of KFC a much-loved Christmas dinner?
-- Points: 1
-- Options:
-  - Japan
-  - Brazil
-  - Iceland
-  - South Africa
-- Answer: Japan
-- Fact: A 1970s advertising campaign started it. Many people order weeks ahead.
 
 ## artemis-first-dark-side
 
@@ -176,25 +163,12 @@ refer to them.
 - Answer: 1972
 - Fact: Apollo 17 was the last craft
 
-## silent-night-origin
-
-- Type: multiple-choice
-- Category: Christmas songs
-- Question: Silent Night was first performed in 1818. In which present-day country?
-- Points: 1
-- Options:
-  - Austria
-  - Germany
-  - Switzerland
-  - England
-- Answer: Austria
-- Fact: It was first sung on Christmas Eve in Oberndorf, a village near Salzburg.
 
 ## famous-places
 
 - Type: labelling
 - Category: Famous places
-- Question: Which countries are these?
+- Question: Famous Places: Which countries are these?
 - Points: 1 each
 - Image: famous-places.svg
 - Description: Four maps, numbered 1 to 4, each with one country highlighted among its neighbours
@@ -204,19 +178,6 @@ refer to them.
   - 3 at 25% 92.5%: Israel | Isreal
   - 4 at 75% 92.5%: Yemen
 
-## most-streamed-songs
-
-- Type: matching
-- Category: 2026 in music
-- Question: Match Spotify’s five most-streamed songs of 2026 to their artists
-- Points: 1 each
-- Answer:
-  - End of Beginning = Djo
-  - Babydoll = Dominic Fike
-  - back to friends = sombr
-  - Beauty and a Beat = Justin Bieber
-  - SWIM = BTS
-- Fact: They’re in chart order, worldwide. End of Beginning came out in 2022, and Beauty and a Beat (with Nicki Minaj) in 2012.
 
 ## winter-olympics-golds
 
@@ -293,7 +254,6 @@ refer to them.
 - Answer: United States
 - Fact: The US has a booming antivax movement.
 
-
 ## dune
 
 - Type: multiple-choice
@@ -306,7 +266,7 @@ refer to them.
   - Arrakis
   - Terra
 - Answer: Arrakis
-- Fact: The US has a booming antivax movement.
+- Fact: The Dune universe is the result of an AI apocalypse.
 
 ## christmas-dishes
 
@@ -349,13 +309,13 @@ refer to them.
 - Points: 1 each
 - Image: baby-faces.jpg
 - Description: Four black and white portrait photos in a grid, numbered 1 to 4
-- Credit: Photos, cropped: We Did Creative (CC BY 3.0, made black and white) and public domain, via Wikimedia Commons
+- Credit: Photos 2 to 4: public domain, via Wikimedia Commons, cropped
 - Answer:
   - 1 at 25% 45%: Jess Wilson | Jessica Wilson
   - 2 at 75% 45%: Tim Curry
-  - 3 at 25% 95%: Benjamin Netanyahu | Bibi Netanyahu
+  - 3 at 25% 95%: Donald Trump | Donald J Trump | Donald John Trump
   - 4 at 75% 95%: Clint Eastwood
-- Fact: Jess Wilson as a new MP in 2023, Tim Curry in 1978, Benjamin Netanyahu joining the army in 1967, and Clint Eastwood in Rawhide in 1959.
+- Fact: Jess Wilson in a graduation cap, Tim Curry in 1978, Donald Trump in his 1964 military school yearbook, and Clint Eastwood in Rawhide in 1959.
 
 ## kangaroo-run
 
@@ -364,7 +324,7 @@ refer to them.
 - Question: Collect the letters, then unscramble them
 - Points: 1
 - Final clue: Margy’s Christmas Specialty
-- Answer: PRAWNMOLD
+- Answer: PRAWN MOLD
 
 ## movies
 
@@ -373,7 +333,7 @@ refer to them.
 - Question: What was the highest grossing film of 2026?
 - Points: 1
 - Options:
-  - Toy Story 3
+  - Toy Story 5
   - Project Hail Mary
   - The Odyssey
   - Spiderman Brand New Day
@@ -387,7 +347,6 @@ refer to them.
 - Question: How many zeroes are in 1 trillion?
 - Points: 1
 - Range: 10 to 14
-- Tolerance: 1
 - Answer: 12
 - Fact: A trillion is too much money for one person.
 
@@ -402,10 +361,10 @@ refer to them.
 - Description: A Brisbane player wearing number 31 runs behind an opponent who is reaching up for the ball near the boundary
 - Options:
   - Both hands covering both ears
-  - Both hands raised, middle fingers up
   - Both hands covering both eyes
-  - One arm forward and down, palm up
-- Answer: One arm forward and down, palm up
+  - One hand raised, middle finger up
+  - One arm sweeping forward, palm up
+- Answer: One arm sweeping forward, palm up
 
 ## Reimann
 
