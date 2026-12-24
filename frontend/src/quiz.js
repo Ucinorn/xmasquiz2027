@@ -4,7 +4,7 @@ import { isAnswered } from './questions/index.js'
 
 const KEY = 'xmasquiz2027:v1'
 
-const blank = () => ({ attemptId: null, name: '', answers: {}, position: 1, result: null })
+const blank = () => ({ attemptId: null, name: '', answers: {}, position: 1, submitted: null })
 
 function load() {
   try {
@@ -26,6 +26,9 @@ watch(player, (value) => {
 
 export const questions = ref([])
 export const loadState = ref('loading') // loading | ready | failed
+export const closed = ref(false)
+export const board = ref(null) // the leaderboard
+export const result = ref(null) // the player's marked answers, once the quiz has closed
 
 export const answeredCount = computed(
   () => questions.value.filter((q) => isAnswered(q, player.answers[q.id])).length,
@@ -34,14 +37,22 @@ export const answeredCount = computed(
 export async function loadQuiz() {
   loadState.value = 'loading'
   try {
-    questions.value = (await api('/quiz')).questions
+    const quiz = await api('/quiz')
+    questions.value = quiz.questions
+    closed.value = quiz.closed
     loadState.value = 'ready'
   } catch {
     loadState.value = 'failed'
   }
 }
 
-export const fetchLeaderboard = () => api('/leaderboard')
+/** Fetches the leaderboard, which also tells us when the quiz closes, and then the player's result. */
+export async function refresh() {
+  board.value = await api('/leaderboard')
+  closed.value = board.value.closed
+  if (!closed.value) result.value = null
+  else if (player.attemptId) result.value = await api(`/results/${player.attemptId}`)
+}
 
 // crypto.randomUUID only exists on https and localhost; this also works on a LAN address.
 function newId() {
@@ -61,11 +72,14 @@ export function resetPlayer() {
   Object.assign(player, blank())
 }
 
-/** Safe to retry: the server stores each attemptId once. */
+const snapshot = () => JSON.stringify([player.name, player.answers])
+/** True if the player has changed something since they last submitted. */
+export const unsent = computed(() => Boolean(player.submitted) && player.submitted.sent !== snapshot())
+
+/** Can be repeated until the quiz closes: each time replaces what this player sent before. */
 export async function submitQuiz() {
-  player.result = await api('/results', {
-    attemptId: player.attemptId,
-    name: player.name,
-    answers: player.answers,
-  })
+  const sent = snapshot()
+  const [name, answers] = JSON.parse(sent)
+  const { id } = await api('/results', { attemptId: player.attemptId, name, answers })
+  player.submitted = { id, sent }
 }

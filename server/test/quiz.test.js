@@ -39,6 +39,12 @@ const submit = (body) =>
     body: typeof body === 'string' ? body : JSON.stringify(body),
   })
 
+const auth = { authorization: `Basic ${btoa('xmas:mullersjosephs')}` }
+const setClosed = async (closed) => {
+  const res = await fetch(base.replace('/api', closed ? '/admin/close' : '/admin/reopen'), { method: 'POST', headers: auth })
+  assert.match(await res.text(), closed ? /The quiz is closed/ : /The quiz is open/)
+}
+
 test('the public quiz leaks no answers', async () => {
   const { questions: sent } = await get('/quiz')
   assert.equal(sent.length, questions.length)
@@ -47,27 +53,87 @@ test('the public quiz leaks no answers', async () => {
 
 test('marks answers, ranks ties together, and hides attempt ids', async () => {
   const one = { [questions[0].id]: perfect(questions[0]) }
-  const all = await (await submit({ attemptId: randomUUID(), name: '  Ivy  Green ', answers: right })).json()
-  assert.equal(all.score, total)
-  assert.equal(all.maxScore, total)
-  assert.equal(all.name, 'Ivy Green')
+  const ids = { all: randomUUID(), low: randomUUID() }
+  await submit({ attemptId: ids.all, name: '  Ivy  Green ', answers: right })
   await submit({ attemptId: randomUUID(), name: 'Noel', answers: right })
-  const low = await (await submit({ attemptId: randomUUID(), name: 'Holly', answers: one })).json()
-  assert.equal(low.score, questions[0].maxPoints)
-  assert.equal(low.rank, 3)
+  await submit({ attemptId: ids.low, name: 'Holly', answers: one })
+
+  await setClosed(true)
+  const all = await get(`/results/${ids.all}`)
+  assert.deepEqual([all.name, all.score, all.maxScore, all.rank], ['Ivy Green', total, total, 1])
+  const low = await get(`/results/${ids.low}`)
+  assert.deepEqual([low.score, low.rank], [questions[0].maxPoints, 3])
 
   const board = await get('/leaderboard')
   assert.equal(board.players, 3)
   assert.deepEqual(board.rows.map((r) => r.rank), [1, 1, 3])
+  assert.equal(board.rows[0].score, total)
   assert.ok(!('attemptId' in board.rows[0]) && !('attempt_id' in board.rows[0]))
+  await setClosed(false)
 })
 
-test('resubmitting an attempt keeps the first result', async () => {
+test('answers can change until the quiz closes, and scores stay hidden until then', async () => {
   const attemptId = randomUUID()
-  await submit({ attemptId, name: 'Rudolph', answers: {} })
-  const again = await (await submit({ attemptId, name: 'Rudolph', answers: right })).json()
-  assert.equal(again.score, 0)
-  assert.ok(again.review.every((r) => r.yours === null))
+  const first = await (await submit({ attemptId, name: 'Rudolph', answers: {} })).json()
+  const again = await (await submit({ attemptId, name: 'Rudolf', answers: right })).json()
+  assert.deepEqual(Object.keys(first), ['id'], 'submitting gives no score away')
+  assert.equal(again.id, first.id)
+
+  const open = await get('/leaderboard')
+  assert.equal(open.closed, false)
+  assert.equal((await get('/quiz')).closed, false)
+  for (const row of open.rows) assert.deepEqual(Object.keys(row), ['id', 'name', 'rank'])
+  assert.deepEqual(open.rows.filter((r) => r.id === first.id), [{ id: first.id, name: 'Rudolf', rank: 1 }])
+  assert.equal((await fetch(`${base}/results/${attemptId}`)).status, 409)
+
+  await setClosed(true)
+  assert.equal((await get('/quiz')).closed, true)
+  assert.equal((await submit({ attemptId, name: 'Rudolf', answers: {} })).status, 409)
+  const result = await get(`/results/${attemptId}`)
+  assert.deepEqual([result.submitted, result.score, result.review.length], [true, total, questions.length])
+  assert.deepEqual(await get(`/results/${randomUUID()}`), { submitted: false })
+  await setClosed(false)
+  assert.equal((await submit({ attemptId, name: 'Rudolf', answers: {} })).status, 200)
+})
+
+test('points can be changed by hand once the quiz is closed', async () => {
+  const attemptId = randomUUID()
+  const [q, other] = questions
+  const answers = { [q.id]: perfect(q) }
+  const { id } = await (await submit({ attemptId, name: 'Blitzen', answers })).json()
+  const change = (points) =>
+    fetch(base.replace('/api', `/admin/scores/${id}`), {
+      method: 'POST',
+      headers: { ...auth, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(points),
+    })
+  const score = async () => (await get(`/results/${attemptId}`)).score
+  assert.equal((await change({ [`points-${q.id}`]: 0 })).status, 409, 'not while it is open')
+
+  await setClosed(true)
+  assert.match(await (await change({ [`points-${q.id}`]: 0, [`points-${other.id}`]: 1 })).text(), /Changed by hand/)
+  assert.equal(await score(), 1)
+  assert.equal((await get('/leaderboard')).rows.find((r) => r.id === id).score, 1)
+  const { review } = await get(`/results/${attemptId}`)
+  assert.deepEqual([review[0].points, review[0].autoPoints], [0, q.maxPoints])
+  for (const bad of ['-1', '', 'x', q.maxPoints + 1]) assert.equal((await change({ [`points-${q.id}`]: bad })).status, 400)
+  assert.equal(await score(), 1)
+
+  // Reopened: the changed answer is marked afresh, and the untouched one keeps its points.
+  await setClosed(false)
+  await submit({ attemptId, name: 'Blitzen', answers: { ...answers, [other.id]: perfect(other) } })
+  await setClosed(true)
+  assert.equal(await score(), other.maxPoints)
+  await change({ [`points-${q.id}`]: q.maxPoints })
+  assert.equal(await score(), q.maxPoints + other.maxPoints)
+  await setClosed(false)
+})
+
+test('sent answers are marked again when the server starts', () => {
+  const store = openStore(':memory:')
+  store.save({ attemptId: 'a', name: 'A', score: 0, maxScore: 1, answers: right })
+  createApp(store)
+  assert.deepEqual([store.find('a').score, store.find('a').maxScore], [total, total])
 })
 
 test('rejects bad input', async () => {
@@ -79,11 +145,25 @@ test('rejects bad input', async () => {
 
 test('the admin page lists results and escapes names', async () => {
   await submit({ attemptId: randomUUID(), name: '<img src=x>', answers: right })
-  const res = await fetch(base.replace('/api', '/admin'))
+  const res = await fetch(base.replace('/api', '/admin'), { headers: auth })
   const html = await res.text()
   assert.match(res.headers.get('content-type'), /html/)
   assert.ok(html.includes('&#60;img src=x&#62;') && !html.includes('<img'))
   assert.ok(html.includes('Ivy Green'))
+})
+
+test('the admin pages need the password', async () => {
+  const admin = base.replace('/api', '/admin')
+  const wrong = { authorization: `Basic ${btoa('xmas:wrong')}` }
+  for (const [path, method] of [['', 'GET'], ['/', 'GET'], ['/close', 'POST'], ['/reopen', 'POST'], ['/scores/1', 'POST']]) {
+    for (const headers of [{}, wrong]) {
+      const res = await fetch(admin + path, { method, headers })
+      assert.equal(res.status, 401, path)
+      assert.match(res.headers.get('www-authenticate'), /^Basic/)
+      assert.ok(!(await res.text()).includes('Ivy'))
+    }
+  }
+  assert.equal((await get('/quiz')).closed, false)
 })
 
 test('mistakes in questions.md are reported by question', () => {

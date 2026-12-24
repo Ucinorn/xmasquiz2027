@@ -6,14 +6,18 @@ export const publicQuestions = questions.map(({ answer, fact, maxPoints, places,
 
 const responseTo = (answers, id) => (Object.hasOwn(answers, id) ? answers[id] : null)
 
-export function gradeQuiz(answers) {
+/** `overrides` holds points set by hand, by question id, which replace the automatic marks. */
+export function gradeQuiz(answers, overrides = {}) {
   const review = questions.map((q) => {
     const type = questionTypes[q.type]
     const response = responseTo(answers, q.id)
+    const autoPoints = response === null ? 0 : type.grade(q, response)
+    const points = Math.min(responseTo(overrides, q.id) ?? autoPoints, q.maxPoints)
     return {
       id: q.id,
       prompt: q.prompt,
-      points: response === null ? 0 : type.grade(q, response),
+      points,
+      autoPoints,
       maxPoints: q.maxPoints,
       yours: response === null ? null : type.describe(q, response),
       correct: type.describe(q, q.answer),

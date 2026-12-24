@@ -1,6 +1,6 @@
 <script setup>
-import { computed, onMounted, watch } from 'vue'
-import { loadQuiz, loadState, player } from './quiz.js'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { closed, loadQuiz, loadState, player, refresh } from './quiz.js'
 import { go, route, scrollToTop } from './route.js'
 import StartView from './views/StartView.vue'
 import QuestionView from './views/QuestionView.vue'
@@ -20,13 +20,15 @@ const views = {
 const page = computed(() => {
   const wanted = route.value.page
   if (wanted === 'leaderboard') return wanted
-  if (player.result) return 'results'
+  if (closed.value) return player.attemptId ? 'results' : 'start'
+  if (wanted === 'results' && player.submitted) return 'finish'
   if (!player.attemptId || !views[wanted] || wanted === 'results') return 'start'
   return wanted
 })
 watch(
-  [page, route],
+  [page, route, loadState],
   ([now, { page: wanted }]) => {
+    if (loadState.value === 'loading') return // not known yet whether the quiz has closed
     if (now !== wanted) go(now === 'start' ? '' : now, { replace: true })
   },
   { immediate: true },
@@ -40,6 +42,14 @@ const backdrop = computed(() => {
 })
 watch(backdrop, (c) => (document.body.dataset.backdrop = c), { immediate: true })
 
+// Notice the quiz closing without the player having to do anything.
+const check = () => document.hidden || refresh().catch(() => {}) // offline: the next check may work
+const timer = setInterval(check, 10_000)
+document.addEventListener('visibilitychange', check)
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  document.removeEventListener('visibilitychange', check)
+})
 onMounted(loadQuiz)
 </script>
 

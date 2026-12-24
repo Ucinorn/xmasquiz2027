@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import FairyLights from '../components/FairyLights.vue'
 import ImageCredit from '../components/ImageCredit.vue'
 import { worth } from '../points.js'
-import { player, questions } from '../quiz.js'
+import { player, questions, unsent } from '../quiz.js'
 import { isAnswered, questionTypes } from '../questions/index.js'
 import { go, route, scrollToTop } from '../route.js'
 
@@ -29,6 +29,7 @@ const next = () => go(number.value < total.value ? `question/${number.value + 1}
 <template>
   <section>
     <FairyLights :current="number" />
+    <p v-if="unsent" class="unsent">Your changes aren’t submitted yet. <a href="#/finish">Submit them</a></p>
     <form :key="question.id" class="question" @submit.prevent="next">
       <p class="meta">Question {{ number }} of {{ total }}: {{ question.category }}</p>
       <h1 id="prompt" ref="heading" tabindex="-1">{{ question.prompt }}</h1>
@@ -54,6 +55,8 @@ const next = () => go(number.value < total.value ? `question/${number.value + 1}
 
 <style scoped>
 .question { display: flex; flex: 1; flex-direction: column; padding-top: 1rem; animation: arrive 0.3s ease-out; }
+.unsent { margin-top: 0.75rem; padding: 0.625rem 1rem; border-radius: 1rem; background: #fff; font-size: 0.9375rem; }
+.unsent a { font-weight: 700; }
 .meta { margin-bottom: 0.5rem; font-weight: 600; }
 h1 {
   margin-bottom: 0.5rem;

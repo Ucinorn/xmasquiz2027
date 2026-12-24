@@ -205,8 +205,7 @@ refer to them.
   - Die Hard
   - Home Alone
   - Elf | Love Actually
-  - The Polar Express
-- Fact: Die Hard came out in 1988, Home Alone in 1990 and The Polar Express in 2004. Elf and Love Actually both opened in the US on 7 November 2003, so either order is right.
+- Fact: Die Hard came out in 1988, Home Alone in 1990. Elf and Love Actually both opened in the US on 7 November 2003, so either order is right.
 
 ## crossword-christmas-song
 

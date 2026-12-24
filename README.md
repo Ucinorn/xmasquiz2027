@@ -23,10 +23,22 @@ Needs Node 24 or later.
 
 Each folder is an npm workspace with its own `package.json` and `railway.json`.
 
-## Viewing results
+## Running the quiz
 
-Open the server's address, or `/admin` in dev, for every submission and its answers. It has no login yet, so anyone
-with the address can read it. Add one before keeping the site up long term.
+Players can submit as often as they like while the quiz is open, and each time replaces their last answers.
+The leaderboard lists names in order, with no scores.
+
+Open the server's address, or `/admin` in dev, for every submission and its answers. **Close the quiz and
+reveal scores** there stops new answers and shows everyone the scores and right answers; open pages notice
+within about 10 seconds. **Reopen the quiz** undoes it, but players may have seen the answers by then.
+
+Once the quiz is closed, open a player there to change their points on any question, for a dispute or a marking
+mistake. Their total, place and results page follow. To undo a change, put the automatic mark back.
+
+The page asks for a username (`xmas`) and password. The password is set in `server/app.js`; to use a different one,
+set the `ADMIN_PASSWORD` variable on the server.
+
+Sent answers are marked again each time the server starts, so a corrected question corrects the scores.
 
 ## Editing the questions
 

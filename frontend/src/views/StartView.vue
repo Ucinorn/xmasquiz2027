@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { answeredCount, player, questions, startQuiz } from '../quiz.js'
+import { answeredCount, closed, player, questions, startQuiz } from '../quiz.js'
 import { go } from '../route.js'
 
 const name = ref(player.name)
@@ -15,11 +15,16 @@ function start() {
 </script>
 
 <template>
-  <section class="start">
+  <section v-if="closed" class="start">
+    <h1>The quiz has closed</h1>
+    <p class="lede">The scores are in. See who won.</p>
+    <a class="button" href="#/leaderboard">Leaderboard</a>
+  </section>
+  <section v-else class="start">
     <h1>The Christmas Quiz</h1>
     <p class="lede">
       {{ questions.length }} questions about Christmas and the year that was 2026.
-      Finish them all to join the leaderboard.
+      Submit your answers to join the leaderboard. You can change them until the quiz closes.
     </p>
     <form @submit.prevent="start">
       <label for="name">Your name for the leaderboard</label>
@@ -36,7 +41,7 @@ function start() {
 
 <style scoped>
 .start { justify-content: center; }
-h1 { font-size: 4rem; line-height: 0.9; }
+h1 { font-size: min(4rem, 17.5vw); line-height: 0.9; }
 .lede { margin-block: 1.5rem 2rem; font-size: 1.1875rem; line-height: 1.4; }
 label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
 .row { display: grid; gap: 0.75rem; }
