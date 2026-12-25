@@ -1,4 +1,4 @@
-# The Christmas Quiz
+# Josebsters Christmas Quiz
 
 A Vue quiz about Christmas and 2026. Anyone can play; progress is kept in localStorage, and
 finished quizzes are marked by a small Express server and ranked on a leaderboard.

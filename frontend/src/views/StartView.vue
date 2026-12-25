@@ -21,7 +21,7 @@ function start() {
     <a class="button" href="#/leaderboard">Leaderboard</a>
   </section>
   <section v-else class="start">
-    <h1>The Christmas Quiz</h1>
+    <h1>Josebsters Christmas Quiz</h1>
     <p class="lede">
       {{ questions.length }} questions about Christmas and the year that was 2026.
       Submit your answers to join the leaderboard. You can change them until the quiz closes.
