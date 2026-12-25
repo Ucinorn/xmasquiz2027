@@ -6,10 +6,14 @@ const props = defineProps({ question: { type: Object, required: true } })
 const response = defineModel()
 
 const many = props.question.type === 'multiple-answers'
-// Checkboxes need a list to add to.
+// Checkboxes need a list to add to. An empty one means "None of these", so unticking everything goes back to null.
 const picked = computed({
   get: () => (many ? (response.value ?? []) : response.value),
-  set: (value) => (response.value = value),
+  set: (value) => (response.value = many && !value.length ? null : value),
+})
+const none = computed({
+  get: () => response.value?.length === 0,
+  set: (yes) => (response.value = yes ? [] : null),
 })
 </script>
 
@@ -28,6 +32,11 @@ const picked = computed({
       <input v-model="picked" :type="many ? 'checkbox' : 'radio'" :name="question.id" :value="option" />
       <span class="bauble" aria-hidden="true" />
       <span class="label">{{ option }}</span>
+    </label>
+    <label v-if="many" class="option">
+      <input v-model="none" type="checkbox" />
+      <span class="bauble" aria-hidden="true" />
+      <span class="label">None of these</span>
     </label>
   </div>
 </template>

@@ -38,21 +38,22 @@ export const questionTypes = {
     describe: (q, value) => (q.options.includes(value) ? value : null),
   },
 
-  // response: a list of the options picked
+  // response: a list of the options picked, which is empty if the player says none are right
   'multiple-answers': {
     fields: ['options'],
     severalAnswers: true,
     defaultPoints: '1 for all',
     read(q) {
-      const { options, answer } = q
+      const { options } = q
+      const answer = /^none$/i.test(q.answer) ? [] : q.answer
       if (!Array.isArray(options)) throw new Error('"options" needs an indented list')
       if (new Set(options).size !== options.length) throw new Error('two options are the same')
-      if (!Array.isArray(answer)) throw new Error('"answer" needs an indented list of the right options')
+      if (!Array.isArray(answer)) throw new Error('"answer" needs an indented list of the right options, or "None"')
       if (new Set(answer).size !== answer.length) throw new Error('two answers are the same')
       const stray = answer.find((a) => !options.includes(a))
       if (stray) throw new Error(`the answer "${stray}" is not one of the options`)
-      if (answer.length === options.length) throw new Error('at least one option has to be wrong')
-      return q
+      if (!answer.length && q.each) throw new Error('the answer "None" needs points "for all", not "each"')
+      return { ...q, answer }
     },
     // With "each", a wrong pick cancels out a right one, so picking everything doesn't pay.
     grade(q, response) {
@@ -62,8 +63,10 @@ export const questionTypes = {
       if (q.each) return q.points * Math.max(0, right - wrong)
       return right === q.answer.length && !wrong ? q.points : 0
     },
-    describe: (q, value) =>
-      (Array.isArray(value) && q.options.filter((o) => value.includes(o)).join(', ')) || null,
+    describe(q, value) {
+      if (!Array.isArray(value)) return null
+      return value.length ? q.options.filter((o) => value.includes(o)).join(', ') || null : 'None of these'
+    },
   },
 
   range: {

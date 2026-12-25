@@ -338,9 +338,17 @@ test('multiple answers: wrong picks cancel right ones, or spoil the lot', () => 
   assert.deepEqual([byDefault.points, byDefault.each, byDefault.maxPoints], [1, false, 1])
   assert.throws(() => parseQuestions(md.replace('- Points: 1 each', '- Points:')), /"points" is missing/)
   assert.equal(describe(each, ['C', 'A', 'Z']), 'A, C')
-  assert.equal(describe(each, []), null)
+  assert.equal(describe(each, []), 'None of these')
+  assert.equal(describe(each, ['Z']), null)
   assert.throws(() => parseQuestions(md.replace('  - C\n  - A\n', '  - E\n')), /"E" is not one/)
-  assert.throws(() => parseQuestions(md.replace('  - C\n  - D\n- Answer', '- Answer').replace('- C\n  - A', '- B\n  - A')), /has to be wrong/)
+
+  const [all] = parseQuestions(md.replace('- C\n  - A', '- A\n  - B\n  - C\n  - D'))
+  assert.deepEqual([grade(all, ['A', 'B', 'C', 'D']), grade(all, ['A']), grade(all, [])], [4, 1, 0])
+  const none = md.replace('- Answer:\n  - C\n  - A', '- Answer: None')
+  const [noneRight] = parseQuestions(none.replace('1 each', '2 for all'))
+  assert.deepEqual([[], null, ['A']].map((p) => grade(noneRight, p)), [2, 0, 0])
+  assert.equal(noneRight.maxPoints, 2)
+  assert.throws(() => parseQuestions(none), /needs points "for all"/)
 })
 
 test('any question can have a picture, if it exists and is described', () => {

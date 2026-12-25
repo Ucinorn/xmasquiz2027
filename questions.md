@@ -25,7 +25,8 @@ refer to them.
 
 - `multiple-choice`: add **Options**, an indented list. The answer must match one of them exactly.
 - `multiple-answers`: like `multiple-choice`, but players can pick more than one. The answer is an
-  indented list of every right option. **Points** is optional here: leave it out for `1 for all`, where
+  indented list of every right option: some, all, or write `Answer: None` if none are. Players also get a
+  “None of these” choice. **Points** is optional here: leave it out for `1 for all`, where
   players need every right option and no wrong ones. With `1 each`, each wrong pick cancels out a right one, so
   picking everything doesn't pay; a score never drops below 0.
 - `range`: a scale the player swipes. Add **Range**, such as `12 to 500`. **Tolerance** is optional:
@@ -211,7 +212,7 @@ refer to them.
 
 - Type: crossword
 - Category: Christmas crossword
-- Question: Solve the crossword, then unscramble the circled letters
+- Question: Solve the crossword, then unscramble the circled letters below
 - Points: 1
 - Final clue: Classic Christmas song
 - Grid:
@@ -285,20 +286,20 @@ refer to them.
 
 - Type: multiple-answers
 - Category: Footy
-- Question: In which of these years did Lachie Neale play in a Grand Final?
+- Question: In which of these years did Lachie Neale play in an AFL Grand Final?
 - Options:
   - 2013
-  - 2015
-  - 2017
   - 2023
   - 2024
+  - 2025
   - 2026
 - Answer:
   - 2013
   - 2023
   - 2024
+  - 2025
   - 2026
-- Fact: He played in 2025 too. He lost with Fremantle in 2013 and Brisbane in 2023, then won three in a row.
+- Fact: He lost with Fremantle to Hawthorn in 2013 and to Collingwood in 2023 , then won three in a row.
 
 ## baby-faces
 

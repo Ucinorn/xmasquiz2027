@@ -21,7 +21,9 @@ export const questionTypes = {
   },
   'multiple-answers': {
     component: MultipleChoice,
-    isAnswered: (q, response) => Array.isArray(response) && response.some((r) => q.options.includes(r)),
+    isAnswered: (q, response) => 
+      // An empty list means the player picked "None of these".
+      Array.isArray(response) && (!response.length || response.some((r) => q.options.includes(r))),
   },
   range: {
     component: RangeScale,
